@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaraMuhinzi</title>
+<style>
+:root{--bg:#F2F5F3;--card:#fff;--ink:#16231D;--mute:#5D6B63;--g:#17613F;--r:#B3261E;--line:#D9E1DC}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:88px}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 12px;color:var(--g)}
+h2{font-size:17px;margin:20px 0 8px}
+.hero{background:var(--g);color:#fff;border-radius:18px;padding:22px 20px}
+.hero small{opacity:.85}.hero b{display:block;font-size:34px;line-height:1.15;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box small{color:var(--mute)}.box b{display:block;font-size:19px;margin-top:2px}
+.in{color:var(--g)}.out{color:var(--r)}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.item .t{font-weight:600}.item .m{color:var(--mute);font-size:14px;word-break:break-word}
+.item .a{font-weight:700;white-space:nowrap;text-align:right}
+.acts{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.acts button{font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#FFF4D6;border:1px solid #E8CF8A;border-radius:12px;padding:12px;margin-bottom:12px}
+.nudge button{padding:9px 14px;border:0;border-radius:10px;background:var(--g);color:#fff;font:inherit;font-weight:700;white-space:nowrap}
+.m2{display:flex;justify-content:space-between;padding:2px 0}
+.empty{color:var(--mute);padding:18px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8FC9AE;outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:13px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;color:var(--mute)}
+.seg button.on.i{border-color:var(--g);color:var(--g);background:#E7F3EC}
+.seg button.on.o{border-color:var(--r);color:var(--r);background:#FBEAE8}
+.primary{width:100%;margin-top:18px;padding:16px;border:0;border-radius:14px;background:var(--g);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.row2{display:flex;gap:8px}.row2 button{white-space:nowrap;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600}
+#err{color:var(--r);min-height:22px;margin-top:10px;font-weight:600}#ok{color:var(--g)}
+.wk{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wk button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700}
+.wk button:disabled{opacity:.35}
+.bar{margin:10px 0}.bar .l{display:flex;justify-content:space-between;font-size:15px}
+.bar .tr{height:12px;background:#E3EAE6;border-radius:6px;margin-top:4px;overflow:hidden}
+.bar .f{height:100%;background:var(--r);border-radius:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{padding:14px 4px;border:0;background:none;font:inherit;font-size:14px;color:var(--mute);font-weight:600}
+nav button.on{color:var(--g);box-shadow:inset 0 3px 0 var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.top h1{margin:0}.lang{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;color:var(--g)}
+.bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.bigs button{padding:18px 8px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:16px;color:#fff}
+</style>
+</head>
+<body>
+<main><div class="top"><h1 id="ttl"></h1><button id="lb" class="lang" onclick="setLang()"></button></div><div id="v"></div></main>
+<nav></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' RWF';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const fd=s=>s.split('-').reverse().join('/');
+/* Text: [Kinyarwanda, English] */
+const D={
+app:['BaraMuhinzi','BaraMuhinzi'],lang:['English','Kinyarwanda'],home:['Ahabanza','Home'],add:['Ongeraho','Add'],sum:['Incamake','Summary'],hist:['Amateka','History'],
+start:['Tangira wongeraho igihingwa cyangwa itungo','Start by adding a crop or an animal'],
+startHelp:['Andika ibyo uhinga cyangwa worora, urugero: Inyanya, Inkoko.','Write what you grow or keep, for example Tomatoes, Poultry.'],
+thingEx:['Urugero: Inyanya, Inkoko','For example: Tomatoes, Poultry'],addThing:['Ongeraho','Add'],things:['Ibyo uhinga n’ibyo worora','What you grow and keep'],
+thing:['Igihingwa cyangwa itungo','Crop or animal'],needThing:['Banza wongereho igihingwa cyangwa itungo (ku Ahabanza).','First add a crop or an animal (on Home).'],
+spent:['Amafaranga yakoreshejwe','Money spent'],sold:['Amafaranga yavuye mu igurisha','Money from sales'],profit:['Inyungu','Profit'],loss:['Igihombo','Loss'],
+iSpent:['Nakoresheje amafaranga','I spent money'],iSold:['Nagurishije','I sold something'],
+date:['Itariki','Date'],act:['Igikorwa cyakozwe','Activity done'],myActRw:['Igikorwa cyawe (Ikinyarwanda)','Your activity (Kinyarwanda)'],myActEn:['Igikorwa cyawe (English)','Your activity (English)'],addAct:['Ongeraho','Add'],
+spentH:['Amafaranga yakoreshejwe','Money spent'],saleH:['Igurisha','Sale'],
+desc:['Icyo amafaranga yakoreshejwe','What the money was spent on'],descEx:['Urugero: Imiti yica udukoko','For example: Pesticide'],
+amtOut:['Amafaranga yakoreshejwe (RWF)','Amount spent (RWF)'],qty:['Ingano yagurishijwe','Quantity sold'],unit:['Igipimo','Unit'],price:['Igiciro cya kimwe (RWF)','Price of one unit (RWF)'],
+rev:['Amafaranga yavuye mu igurisha','Sales revenue'],
+save:['Bika','Save'],saveEdit:['Bika impinduka','Save changes'],saved:['Byabitswe.','Saved.'],addT:['Ongeraho','Add a record'],editT:['Hindura','Edit record'],
+edit:['Hindura','Edit'],del:['Siba','Delete'],remove:['Kuraho','Remove'],
+eDate:['Hitamo itariki.','Choose a date.'],eNone:['Andika amafaranga yakoreshejwe, cyangwa ingano n’igiciro by’ibyagurishijwe.','Enter money spent, or the quantity and price of what you sold.'],
+cThing:['Kuraho ibi n’ibyanditswe byose?','Remove this and all its records?'],cDel:['Urashaka gusiba ibi byanditswe?','Delete this record?'],
+none:['Nta cyanditswe.','Nothing recorded yet.'],period:['Igihe','Period'],all:['Byose','All'],
+compare:['Kugereranya','Comparison'],cmpEmpty:['Nta byo kugereranya biraboneka.','Nothing to compare yet.'],best:['Inyungu nyinshi','Highest profit'],worst:['Inyungu nke','Lowest profit'],
+csv:['Bika muri Excel (CSV)','Export to Excel (CSV)'],
+tag:['Bika ibikorwa, menya amafaranga wakoresheje n’inyungu wungutse.','Record your farm activities, track your expenses, and know your profits.'],go:['Tangira','Get started']};
+const ACTS=[['land','Gutegura umurima','Land preparation'],['plant','Gutera','Planting'],['seeds','Imbuto','Seeds'],['fert','Ifumbire','Fertilizer'],['spray','Gutera umuti','Spraying'],['weed','Gukura ibyatsi','Weeding'],['labour','Abakozi','Labour'],['feed','Ibiryo by’amatungo','Animal feed'],['vet','Imiti y’amatungo','Animal medicine'],['harvest','Gusarura','Harvest'],['sales','Kugurisha','Sales'],['transport','Ubwikorezi','Transport'],['other','Ibindi','Other']];
+const UNITS=[['kg','kg','kg'],['egg','Amagi','eggs'],['l','Litiro','litres'],['bag','Imifuka','bags'],['pc','Ibice','pieces']];
+let lang='rw',db={things:[],recs:[],acts:[]},view='home',ff=blank(),mon='',welcomed=false,picked=false;
+const t=k=>D[k][lang==='rw'?0:1];
+try{const d=JSON.parse(localStorage.getItem('baramuhinzi')||'null');if(d){db=d.db||db;lang=d.lang||lang;welcomed=!!d.welcomed}}catch(e){}
+if(!welcomed)view='welcome';
+function persist(){try{localStorage.setItem('baramuhinzi',JSON.stringify({db,lang,welcomed}))}catch(e){}}
+function blank(){return{id:null,thing:'',act:'land',date:today(),desc:'',spent:'',qty:'',unit:'kg',price:''}}
+const allActs=()=>[...ACTS,...db.acts.map(a=>[a.id,a.rw||a.en,a.en||a.rw])];
+const aName=k=>{const a=allActs().find(x=>x[0]===k);return a?a[lang==='rw'?1:2]:''};
+const unitName=k=>(UNITS.find(x=>x[0]===k)||UNITS[0])[lang==='rw'?1:2];
+const rev=r=>(r.qty||0)*(r.price||0),prof=r=>rev(r)-(r.spent||0);
+const sums=l=>{const e=l.reduce((a,r)=>a+(r.spent||0),0),s=l.reduce((a,r)=>a+rev(r),0);return{e,s,p:s-e}};
+const pl=p=>p<0?t('loss'):t('profit');
+const recs=()=>db.recs.filter(r=>!mon||r.date.startsWith(mon));
+const thingName=id=>{const x=db.things.find(x=>x.id==id);return x?x.name:''};
+
+function render(){
+  document.documentElement.lang=lang==='rw'?'rw':'en';
+  $('#ttl').textContent=t('app');$('#lb').textContent=t('lang');
+  $('nav').innerHTML=['home','add','sum','hist'].map(v=>`<button class="${v===view?'on':''}" onclick="go('${v}')">${t(v)}</button>`).join('');
+  const w=view==='welcome';$('.top').style.display=w?'none':'';$('nav').style.display=w?'none':'';
+  $('#v').innerHTML={home:homeV,add:addV,sum:sumV,hist:histV,welcome:welcomeV}[view]();
+  if(view==='add'&&$('#prev'))calc();
+}
+function go(v){grab();if(v!=='add'&&ff.id)ff=blank();view=v;render()}
+function setLang(){grab();lang=lang==='rw'?'en':'rw';persist();render()}
+function msg(m,ok){const e=$('#err');if(!e)return;e.textContent=m;e.style.color=ok?'var(--g)':'var(--r)'}
+
+function addThing(){const n=$('#tname').value.trim();if(!n)return;if(!db.things.some(x=>x.name.toLowerCase()===n.toLowerCase()))db.things.push({id:Date.now(),name:n});persist();render()}
+function delThing(id){if(confirm(t('cThing'))){db.things=db.things.filter(x=>x.id!==id);db.recs=db.recs.filter(r=>r.thing!=id);persist();render()}}
+function box3(S){return `<div class="m2"><span>${t('spent')}</span><strong class="out">${fmt(S.e)}</strong></div><div class="m2"><span>${t('sold')}</span><strong class="in">${fmt(S.s)}</strong></div><div class="m2"><span>${pl(S.p)}</span><strong class="${S.p<0?'out':'in'}">${fmt(Math.abs(S.p))}</strong></div>`}
+function thingCard(x){return `<div class="box" style="margin-bottom:10px"><div class="wk" style="margin:0 0 6px"><b>${esc(x.name)}</b><button onclick="delThing(${x.id})" style="font-size:13px;padding:4px 10px">${t('remove')}</button></div>${box3(sums(db.recs.filter(r=>r.thing==x.id)))}</div>`}
+function quick(id){view='add';ff=blank();render();const e=$('#'+id);if(e){e.scrollIntoView({block:'center'});e.focus()}}
+function homeV(){
+  const S=sums(db.recs);
+  const row=`<div class="row2"><input id="tname" placeholder="${esc(t('thingEx'))}"><button onclick="addThing()">${t('addThing')}</button></div>`;
+  if(!db.things.length)return `<h2>${t('start')}</h2><div class="empty">${t('startHelp')}</div><div style="margin-top:10px">${row}</div>`;
+  return `<div class="hero"><small>${pl(S.p)}</small><b>${fmt(Math.abs(S.p))}</b></div>
+  <div class="two"><div class="box"><small>${t('spent')}</small><b class="out">${fmt(S.e)}</b></div><div class="box"><small>${t('sold')}</small><b class="in">${fmt(S.s)}</b></div></div>
+  <div class="bigs"><button style="background:var(--r)" onclick="quick('fspent')">${t('iSpent')}</button><button style="background:var(--g)" onclick="quick('fqty')">${t('iSold')}</button></div>
+  <h2>${t('things')}</h2>${row}<div style="margin-top:12px">${db.things.map(thingCard).join('')}</div>`;
+}
+
+function grab(){
+  if(view!=='add'||!$('#fspent'))return;
+  ff.thing=$('#fthing').value;ff.act=$('#fact').value;ff.date=$('#fdate').value;ff.desc=$('#fdesc').value;
+  ff.spent=$('#fspent').value;ff.qty=$('#fqty').value;ff.unit=$('#funit').value;ff.price=$('#fprice').value;
+}
+function calc(){
+  const s=+$('#fspent').value||0,r=(+$('#fqty').value||0)*(+$('#fprice').value||0),p=r-s;
+  $('#prev').innerHTML=`<div class="m2"><span>${t('rev')}</span><strong class="in">${fmt(r)}</strong></div><div class="m2"><span>${pl(p)}</span><strong class="${p<0?'out':'in'}">${fmt(Math.abs(p))}</strong></div>`;
+}
+function addAct(){grab();const rw=$('#arw').value.trim(),en=$('#aen').value.trim();if(!rw&&!en)return;const a={id:'c'+Date.now(),rw,en};db.acts.push(a);ff.act=a.id;persist();render()}
+function addV(){
+  if(!db.things.length)return `<h2>${t('add')}</h2><div class="empty">${t('needThing')}</div>`;
+  if(!db.things.some(x=>x.id==ff.thing))ff.thing=db.things[0].id;
+  const ed=!!ff.id,num=(id,v,l)=>`<label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${esc(v)}" oninput="calc()">`;
+  return `<h2>${ed?t('editT'):t('addT')}</h2>
+  <label for="fdate">${t('date')}</label><input id="fdate" type="date" value="${esc(ff.date)}">
+  <label for="fthing">${t('thing')}</label><select id="fthing">${db.things.map(x=>`<option value="${x.id}" ${x.id==ff.thing?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <label for="fact">${t('act')}</label><select id="fact">${allActs().map(a=>`<option value="${a[0]}" ${a[0]===ff.act?'selected':''}>${esc(a[lang==='rw'?1:2])}</option>`).join('')}</select>
+  <div class="row2" style="margin-top:8px"><input id="arw" placeholder="${esc(t('myActRw'))}"><input id="aen" placeholder="${esc(t('myActEn'))}"><button onclick="addAct()">${t('addAct')}</button></div>
+  <h2 class="out">${t('spentH')}</h2>
+  <label for="fdesc">${t('desc')}</label><input id="fdesc" placeholder="${esc(t('descEx'))}" value="${esc(ff.desc)}">
+  ${num('fspent',ff.spent,t('amtOut'))}
+  <h2 class="in">${t('saleH')}</h2>
+  ${num('fqty',ff.qty,t('qty'))}
+  <label for="funit">${t('unit')}</label><select id="funit">${UNITS.map(u=>`<option value="${u[0]}" ${u[0]===ff.unit?'selected':''}>${u[lang==='rw'?1:2]}</option>`).join('')}</select>
+  ${num('fprice',ff.price,t('price'))}
+  <div class="box" id="prev" style="margin-top:14px"></div>
+  <div id="err"></div><button class="primary" onclick="submitF()">${ed?t('saveEdit'):t('save')}</button>`;
+}
+function submitF(){
+  grab();const sp=parseFloat(ff.spent)||0,q=parseFloat(ff.qty)||0,pr=parseFloat(ff.price)||0;
+  if(!ff.date)return msg(t('eDate'));
+  if(!(sp>0)&&!(q>0&&pr>0))return msg(t('eNone'));
+  const r={id:ff.id||Date.now(),thing:Number(ff.thing),act:ff.act,date:ff.date,desc:ff.desc.trim(),spent:sp,qty:q,unit:ff.unit,price:pr},was=!!ff.id;
+  if(was)db.recs=db.recs.map(x=>x.id===r.id?r:x);else db.recs.push(r);
+  persist();
+  if(was){ff=blank();view='hist';render();return}
+  ff={...blank(),thing:ff.thing,date:ff.date};render();msg(t('saved'),true);
+}
+function editF(id){const r=db.recs.find(x=>x.id===id);if(!r)return;ff={id:r.id,thing:r.thing,act:r.act,date:r.date,desc:r.desc||'',spent:r.spent?String(r.spent):'',qty:r.qty?String(r.qty):'',unit:r.unit||'kg',price:r.price?String(r.price):''};view='add';render();scrollTo(0,0)}
+function delF(id){if(confirm(t('cDel'))){db.recs=db.recs.filter(x=>x.id!==id);persist();render()}}
+
+function monBar(){const ms=[...new Set(db.recs.map(r=>r.date.slice(0,7)))].sort().reverse();return `<label for="msel">${t('period')}</label><select id="msel" onchange="mon=this.value;render()"><option value="">${t('all')}</option>${ms.map(m=>`<option value="${m}" ${m===mon?'selected':''}>${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select>`}
+function histV(){
+  const l=recs().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  return `${monBar()}<button class="primary" style="margin:12px 0" onclick="exportCsv()">${t('csv')}</button>${l.length?l.map(r=>{
+    const p=prof(r),v=rev(r),m=[thingName(r.thing),fd(r.date),r.desc,r.qty?r.qty+' '+unitName(r.unit):''].filter(Boolean).map(esc).join(' | ');
+    return `<div class="item"><div><div class="t">${esc(aName(r.act))}</div><div class="m">${m}</div></div><div style="text-align:right">${r.spent?`<div class="a out">-${fmt(r.spent)}</div>`:''}${v?`<div class="a in">+${fmt(v)}</div>`:''}<div class="m">${pl(p)}: ${fmt(Math.abs(p))}</div><div class="acts"><button onclick="editF(${r.id})">${t('edit')}</button><button onclick="delF(${r.id})">${t('del')}</button></div></div></div>`}).join(''):`<div class="empty">${t('none')}</div>`}`;
+}
+function exportCsv(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Date','Crop/Livestock','Activity','Expense Description','Amount Spent (RWF)','Quantity Sold','Unit Price (RWF)','Sales Revenue (RWF)','Profit/Loss (RWF)']];
+  recs().sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{const u=UNITS.find(x=>x[0]===r.unit)||UNITS[0],a=allActs().find(x=>x[0]===r.act);rows.push([fd(r.date),thingName(r.thing),a?a[2]:'',r.desc||'',r.spent||0,r.qty?r.qty+' '+u[2]:0,r.price||0,rev(r),prof(r)])});
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='baramuhinzi.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function sumV(){
+  const rs=recs(),S=sums(rs);
+  const st=db.things.map(x=>({x,...sums(rs.filter(r=>r.thing==x.id))})).filter(z=>z.e||z.s);
+  const best=st.length?[...st].sort((a,b)=>b.p-a.p)[0]:null,worst=st.length>1?[...st].sort((a,b)=>a.p-b.p)[0]:null;
+  const mx=Math.max(1,...st.map(z=>Math.abs(z.p)));
+  const row=(k,z)=>`<div class="item"><div class="t">${t(k)}: ${esc(z.x.name)}</div><div class="a ${z.p<0?'out':'in'}">${fmt(z.p)}</div></div>`;
+  return `${monBar()}<div class="hero" style="margin-top:12px"><small>${pl(S.p)}</small><b>${fmt(Math.abs(S.p))}</b></div>
+  <div class="two"><div class="box"><small>${t('spent')}</small><b class="out">${fmt(S.e)}</b></div><div class="box"><small>${t('sold')}</small><b class="in">${fmt(S.s)}</b></div></div>
+  ${best?`<h2>${t('compare')}</h2>${row('best',best)}${worst&&worst!==best?row('worst',worst):''}`:''}
+  <div style="margin-top:8px">${st.length?st.map(z=>`<div class="bar"><div class="l"><span>${esc(z.x.name)}</span><span class="${z.p<0?'out':'in'}">${fmt(z.p)}</span></div><div class="tr"><div class="f" style="width:${Math.max(3,Math.abs(z.p)/mx*100)}%;background:${z.p<0?'var(--r)':'var(--g)'}"></div></div></div>`).join(''):`<div class="empty">${t('cmpEmpty')}</div>`}</div>`;
+}
+function pickLang(l){lang=l;picked=true;persist();render()}
+function startApp(){welcomed=true;view='home';persist();render()}
+function welcomeV(){
+  const b=(l,n)=>`<button class="i ${picked&&lang===l?'on':''}" style="padding:20px 8px;font-size:18px" onclick="pickLang('${l}')">${n}</button>`;
+  return `<div style="text-align:center;padding-top:7vh"><h1 style="font-size:36px;margin:0 0 22px">BaraMuhinzi</h1>
+  <p style="font-weight:600;margin:0 0 14px">Hitamo ururimi / Choose your language</p>
+  <div class="seg">${b('rw','Ikinyarwanda')}${b('en','English')}</div>
+  ${picked?`<p style="font-size:18px;margin:28px 6px">${t('tag')}</p><button class="primary" onclick="startApp()">${t('go')}</button>`:''}</div>`;
+}
+render();
+</script>
+</body>
+</html>
